@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Galerie de produits — 3 cartes</title>
+  <style>
+    :root{
+      --bg: #f6f7fb;
+      --card-bg: #ffffff;
+      --text: #0f1724;
+      --muted: #6b7280;
+      --accent: #2563eb;
+      --glass: rgba(255,255,255,0.6);
+      --shadow: 0 6px 18px rgba(15,23,36,0.08);
+    }
+    [data-theme="dark"]{
+      --bg:#0b1220;
+      --card-bg: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      --text:#e6eef8;
+      --muted:#9aa6bb;
+      --accent:#60a5fa;
+      --glass: rgba(255,255,255,0.03);
+      --shadow: 0 10px 30px rgba(2,6,23,0.6);
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background:var(--bg); color:var(--text); -webkit-font-smoothing:antialiased; -moz-osx-font-smoothing:grayscale;
+      min-height:100vh; display:flex; align-items:center; justify-content:center; padding:32px;
+    }
+
+    .container{
+      width:100%; max-width:1100px;
+    }
+
+    .topbar{
+      display:flex; align-items:center; justify-content:space-between; margin-bottom:20px;
+    }
+    .title{font-size:20px; font-weight:600}
+    .subtitle{font-size:13px; color:var(--muted)}
+
+    .theme-toggle{
+      display:inline-flex; gap:8px; align-items:center; background:var(--glass); border-radius:999px; padding:6px; border:1px solid rgba(0,0,0,0.04);
+      backdrop-filter: blur(6px);
+    }
+    .theme-toggle button{background:none; border:none; padding:8px 10px; cursor:pointer; border-radius:8px; font-weight:600}
+
+    /* Grid */
+    .grid{
+      display:grid; grid-template-columns:repeat(auto-fit, minmax(260px,1fr)); gap:20px;
+    }
+
+    /* Card */
+    .card{
+      background:var(--card-bg); border-radius:14px; padding:16px; box-shadow:var(--shadow); position:relative; overflow:hidden;
+      transform:translateY(12px); opacity:0; transition:transform .45s cubic-bezier(.2,.9,.3,1), opacity .45s ease;
+    }
+    .card.fade-in{transform:none; opacity:1}
+
+    .card-inner{display:flex; gap:14px; align-items:flex-start}
+
+    .media{
+      width:120px; height:120px; border-radius:12px; flex-shrink:0; position:relative; overflow:hidden; background:linear-gradient(180deg,#eef2ff,#fff);
+      display:flex; align-items:center; justify-content:center;
+    }
+    .media img{width:100%; height:100%; object-fit:cover; display:block}
+
+    .info{flex:1}
+    .product-name{font-weight:700; margin:0 0 6px; font-size:16px}
+    .desc{margin:0 0 12px; color:var(--muted); font-size:13px}
+    .price-row{display:flex; align-items:center; justify-content:space-between}
+    .price{font-weight:800; font-size:18px}
+    .add-btn{background:transparent; border:1px solid rgba(0,0,0,0.06); padding:8px 12px; border-radius:10px; cursor:pointer}
+
+    /* Hover effects */
+    .card:hover{transform:translateY(-8px) scale(1.01); box-shadow: 0 18px 40px rgba(2,6,23,0.12);}
+    .media::after{
+      content:''; position:absolute; inset:0; background:linear-gradient(180deg, transparent, rgba(0,0,0,0.08)); opacity:0; transition:opacity .35s ease; pointer-events:none;
+    }
+    .card:hover .media::after{opacity:1}
+
+    /* Badge */
+    .badge{position:absolute; right:12px; top:12px; background:var(--accent); color:white; padding:6px 8px; border-radius:8px; font-size:12px; font-weight:700}
+
+    /* Overlay on image on hover */
+    .media .overlay{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:6px; opacity:0; transform:translateY(8px); transition:all .28s ease}
+    .card:hover .media .overlay{opacity:1; transform:none}
+    .overlay button{backdrop-filter: blur(4px); border-radius:8px; border:none; padding:8px 10px; background:rgba(255,255,255,0.85); cursor:pointer}
+    [data-theme="dark"] .overlay button{background:rgba(255,255,255,0.06); color:var(--text)}
+
+    /* Small responsive tweaks */
+    @media (max-width:420px){
+      .media{width:86px;height:86px}
+    }
+
+    /* Fade keyframes */
+    @keyframes enterUp{from{opacity:0; transform:translateY(18px)} to{opacity:1; transform:translateY(0)}}
+
+    /* subtle pulse on add */
+    .add-btn.pulse{animation: pulse .9s ease}
+    @keyframes pulse{0%{transform:scale(1)}50%{transform:scale(1.06)}100%{transform:scale(1)}}
+
+  </style>
+</head>
+<body data-theme="light">
+  <div class="container">
+    <div class="topbar">
+      <div>
+        <div class="title">Galerie de produits</div>
+        <div class="subtitle">3 cartes — Effets au survol, thème clair/sombre et animation d'apparition</div>
+      </div>
+      <div class="theme-toggle" role="group" aria-label="Basculer le thème">
+        <button id="toggleTheme" title="Basculer le thème">🌙 / ☀️</button>
+      </div>
+    </div>
+
+    <div class="grid" id="grid">
+      <!-- Card 1 -->
+      <article class="card" data-index="0">
+        <div class="badge">Nouveau</div>
+        <div class="card-inner">
+          <div class="media">
+            <img src="https://images.unsplash.com/photo-1512496015851-a90fb38ba796?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder" alt="Produit 1">
+            <div class="overlay">
+              <button aria-label="Voir">Voir</button>
+              <button aria-label="Favoris">❤</button>
+            </div>
+          </div>
+          <div class="info">
+            <h3 class="product-name">Casque sans fil A1</h3>
+            <p class="desc">Son immersif, réduction de bruit active et autonomie prolongée pour votre quotidien.</p>
+            <div class="price-row">
+              <div class="price">249 MAD</div>
+              <button class="add-btn">Ajouter</button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 2 -->
+      <article class="card" data-index="1">
+        <div class="card-inner">
+          <div class="media">
+            <img src="https://images.unsplash.com/photo-1585386959984-a41552280b8b?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder" alt="Produit 2">
+            <div class="overlay">
+              <button aria-label="Voir">Voir</button>
+              <button aria-label="Favoris">❤</button>
+            </div>
+          </div>
+          <div class="info">
+            <h3 class="product-name">Montre Connectée Z9</h3>
+            <p class="desc">Suivi santé, notifications intelligentes et design élégant pour toutes les occasions.</p>
+            <div class="price-row">
+              <div class="price">499 MAD</div>
+              <button class="add-btn">Ajouter</button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+      <!-- Card 3 -->
+      <article class="card" data-index="2">
+        <div class="card-inner">
+          <div class="media">
+            <img src="https://images.unsplash.com/photo-1606813902741-0b9a8f3c71a7?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=placeholder" alt="Produit 3">
+            <div class="overlay">
+              <button aria-label="Voir">Voir</button>
+              <button aria-label="Favoris">❤</button>
+            </div>
+          </div>
+          <div class="info">
+            <h3 class="product-name">Sac à dos Urbain</h3>
+            <p class="desc">Compartiments organisés, imperméable et confortable — parfait pour la ville.</p>
+            <div class="price-row">
+              <div class="price">179 MAD</div>
+              <button class="add-btn">Ajouter</button>
+            </div>
+          </div>
+        </div>
+      </article>
+
+    </div>
+  </div>
+
+  <script>
+    // Theme toggle (persist in localStorage)
+    const root = document.body;
+    const toggle = document.getElementById('toggleTheme');
+    const saved = localStorage.getItem('theme');
+    if(saved) root.setAttribute('data-theme', saved);
+
+    toggle.addEventListener('click', () => {
+      const current = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', current);
+      localStorage.setItem('theme', current);
+    });
+
+    // Fade-in animation with small stagger
+    document.addEventListener('DOMContentLoaded', ()=>{
+      const cards = document.querySelectorAll('.card');
+      cards.forEach((c,i)=>{
+        // stagger using timeout
+        setTimeout(()=> c.classList.add('fade-in'), i*120);
+
+        // wire add button pulse and small confirmation
+        const btn = c.querySelector('.add-btn');
+        btn.addEventListener('click', (e)=>{
+          btn.classList.add('pulse');
+          setTimeout(()=> btn.classList.remove('pulse'), 700);
+          // tiny visual confirmation (no backend)
+          btn.textContent = 'Ajouté';
+          setTimeout(()=> btn.textContent = 'Ajouter', 900);
+        });
+      });
+    });
+
+    // Optional: handle 'Voir' overlay (simple demo)
+    document.querySelectorAll('.media .overlay button[aria-label="Voir"]').forEach(b=>{
+      b.addEventListener('click', (e)=>{
+        const img = e.target.closest('.media').querySelector('img');
+        const alt = img.alt || 'Image produit';
+        alert('Aperçu rapide: ' + alt);
+      });
+    });
+
+  </script>
+</body>
+</html>
